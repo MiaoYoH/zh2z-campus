@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+*.osm
+preview-tests/
+zh2z-campus-web.zip
+.env
+.env.*
+*.pem
+*.key

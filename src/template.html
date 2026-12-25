@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#76c7e8"><link rel="icon" href="data:,">
+<title>珠海二中 · 校园漫游</title>
+<style>/* styles */</style>
+</head>
+<body>
+<canvas id="view" aria-label="珠海二中 3D 校园，使用 WASD 或方向键移动，拖动转向"></canvas>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs">
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z"/><path d="M17.5 3v5m-2.5-2.5h5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+</svg>
+<header>
+  <svg class="crest" viewBox="0 0 56 56" aria-hidden="true">
+   <defs><linearGradient id="ocean" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#21c7b1"/><stop offset="1" stop-color="#066a87"/></linearGradient></defs>
+   <circle cx="28" cy="28" r="27" fill="url(#ocean)"/><circle cx="34" cy="15.5" r="5.5" fill="#ffda7d"/>
+   <path fill="white" d="M8 19q11 0 19 7 8-6 22-7L29 32l-1 5-3-6zm5 9q8 2 13 8v4q-6-5-13-6zm30-1q-7 3-13 10v3q7-5 13-6z"/>
+   <path d="M12 38q8-2 16 4 9-6 16-4" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <div><h1>珠海二中</h1><div class="location"><svg><use href="#pin"/></svg><span id="location">中心广场</span></div></div>
+</header>
+<nav>
+ <button class="round" id="light" title="切换夜景 (N)" aria-label="切换夜景"><svg><use href="#moon"/></svg></button>
+ <button class="round" id="expand" title="全屏 (F)" aria-label="全屏"><svg><use href="#full"/></svg></button>
+ <button id="mini" title="查看校园地图 (M)" aria-label="打开校园地图"><canvas id="radar" width="360" height="360"></canvas><b>N</b><i><svg><use href="#map"/></svg></i></button>
+</nav>
+<footer>
+ <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span>
+ <span><kbd>Shift</kbd>奔跑</span>
+ <span><kbd>空格</kbd>跳跃</span>
+ <span><svg><use href="#mouse"/></svg>拖动视角</span>
+ <span><kbd>M</kbd>地图</span>
+</footer>
+<div id="touch">
+ <div id="pad"><i></i></div>
+ <button class="round" id="jump" aria-label="跳跃"><svg viewBox="0 0 24 24"><path d="M4 20h16m-8-4V3m-6 6 6-6 6 6"/></svg></button>
+</div>
+<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<dialog id="atlas">
+ <div class="dialog-head"><svg><use href="#map"/></svg><h2>校园地图</h2><button class="round" id="dismiss" title="关闭 (Esc)" aria-label="关闭地图"><svg><use href="#close"/></svg></button></div>
+ <canvas id="plan" width="1260" height="882"></canvas>
+ <div class="hint">选择地点快速前往</div>
+ <section id="places"></section>
+ <div class="detail">校园示意图 · 建筑外观及高度为估算　<a href="https://www.openstreetmap.org/way/490471948" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+</dialog>
+<div id="status" role="status">正在载入校园…</div>
+<script>/* game */</script>
+</body></html>
