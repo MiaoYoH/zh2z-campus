@@ -1,7 +1,7 @@
 import {confuciusSquare} from './square.js'
 import {courtAngle,courtCenters,courtFence} from './courts.js'
 import {libraryHill,climb,roadEdge} from './hill.js'
-import {map,segments,square,northGate,gateAngle,trackCenter} from './layout.js'
+import {map,square,northGate,gateAngle,trackCenter,pondBanks,fieldBridge,courtHall} from './layout.js'
 import {paving,rng} from './draw.js'
 const pi=Math.PI
 export function ground(k,world,tiles=paving()){
@@ -63,11 +63,21 @@ export function ground(k,world,tiles=paving()){
   for(const side of [-1,1])strip(0xedeff1,drive(12,side*3.34),drive(gateDist,side*3.34),.042,.09,.008)
   for(let d=12.7;d<gateDist-2;d+=4.25)strip(0xffce58,drive(d),drive(d+2),.044,.17,.009)
   surface(map.pond,0x51bcbc,.025)
-  for(const [a,d] of segments(map.pond)){
+  for(const [a,d] of pondBanks){
     strip(0xe4e2cc,a,d,.155,.33,.32,true)
     strip(0x79553a,a,d,.83,.103,.11)
     stamp('cylinder',0x956646,a[0],.54,a[1],.126,1.07,.126)
   }
+  const {west,east,z:crossing,width}=fieldBridge
+  box(0xdad4c7,(west+east)/2,.025,crossing,east-west,.09,width)
+  for(const s of [-1,1]){
+    const z=crossing+s*width/2
+    for(const y of [.27,.67,1.02])box(0xf3eee2,(west+east)/2,y,z,east-west,.12,.16)
+    for(let x=west;x<=east;x+=2)box(0xeee9dc,x,.57,z,.24,1.14,.24)
+  }
+  for(const b of map.buildings.filter(courtHall))surface(b.points,0x508c82,.028)
+  for(const [x,u] of [[-79,-71.5],[-45,-40],[-26,-22],[-12,-8]])
+    strip(0xdad4c7,[x,crossing],[u,crossing],.036,width,.018)
   for(let i=0;i<140;i++){
     const t=rand()*2.48+.66,r=18+rand()*3
     const x=1+Math.cos(t)*r,z=-1+Math.sin(t)*r
@@ -125,24 +135,26 @@ export function ground(k,world,tiles=paving()){
     }
   }
   courtFence(k,world)
-  for(const [i,points] of map.courts.entries()){
-    const [cx,cz]=courtCenters[i]??points.reduce(([x,z],p)=>[x+p[0]/points.length,z+p[1]/points.length],[0,0])
-    const angle=i<courtCenters.length?courtAngle:0
-    const at=(x,z)=>[cx+Math.cos(angle)*x+Math.sin(angle)*z,cz-Math.sin(angle)*x+Math.cos(angle)*z]
-    const tile=(x,z,w,d,c,y)=>{const [u,v]=at(x,z);box(c,u,y,v,w,.012,d,angle,false)}
+  function basketball(cx,cz,angle,length=30.9,breadth=14.5){
+    const sx=length/30.9,sz=breadth/14.5
+    const at=(x,z)=>[cx+Math.cos(angle)*x*sx+Math.sin(angle)*z*sz,cz-Math.sin(angle)*x*sx+Math.cos(angle)*z*sz]
+    const tile=(x,z,w,d,c,y)=>{const [u,v]=at(x,z);box(c,u,y,v,w*sx,.012,d*sz,angle,false)}
     tile(0,0,30.9,14.5,0x3a9083,.046)
     tile(0,0,27,13.2,0xda8160,.054)
     tile(0,0,.09,13.2,white,.065)
-    ring(cx,cz,1.75,.082,white,.073,0,2*pi,32)
+    ring(cx,cz,1.75*sz,.082,white,.073,0,2*pi,32)
     for(const s of [-1,1]){
       tile(s*11,0,5,4.6,0x49aaa3,.063)
       tile(s*13.5,0,.1,13.2,white,.075);tile(0,6.6*s,27,.1,white,.075)
-      ring(...at(8.6*s,0),1.75,.08,white,.078,0,2*pi,32)
+      ring(...at(8.6*s,0),1.75*sz,.08,white,.078,0,2*pi,32)
+      const start=(s>0?pi:0)-angle-pi/2
+      ring(...at(12*s,0),6*sz,.08,white,.078,start,start+pi,36)
+      for(const side of [-1,1])tile(12.75*s,side*6,1.5,.08,white,.078)
       const [x,z]=at(s*14.4,0),[u,v]=at(s*12.4,0)
       beam(0x287672,[x,0,z],[x,3.2,z],.111);beam(0x287672,[x,3.2,z],[u,3.6,v],.094)
       world.post(x,z,.13,3)
       box(white,u,3.62,v,.14,1.12,1.86,angle)
-      const [rimX,rimZ]=at(s*12,0)
+      const [rimX,rimZ]=at(s*(12.4-.4/sx),0)
       ring(rimX,rimZ,.26,.064,0xc54c25,3.08,0,pi*2,26)
       for(let j=0;j<10;j++){
         const t=pi*j/5,dx=Math.cos(t),dz=Math.sin(t)
@@ -150,4 +162,11 @@ export function ground(k,world,tiles=paving()){
       }
     }
   }
+  for(const [i,points] of map.courts.entries()){
+    const center=courtCenters[i]??points.reduce(([x,z],p)=>[x+p[0]/points.length,z+p[1]/points.length],[0,0])
+    basketball(...center,i<courtCenters.length?courtAngle:0)
+  }
+  basketball(-32.8,-.45,pi/2,24,11.6)
+  basketball(-24,21.6,-.72,18,9)
+  for(const z of [-19,-3.8,14.7,30.5,46.3])basketball(-58.2,z,0,24.6,14)
 }

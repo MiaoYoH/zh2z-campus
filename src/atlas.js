@@ -1,4 +1,4 @@
-import {map,places,locationName,northGate,gateAngle,trackCenter} from './layout.js'
+import {map,places,locationName,northGate,gateAngle,trackCenter,fieldBridge} from './layout.js'
 import {courtOutlines,courtPath,fenceLine} from './courts.js'
 export function atlas(onVisit){
   const dialog=document.getElementById('atlas')
@@ -34,6 +34,7 @@ export function atlas(onVisit){
     p.save();p.translate(1,1.7);path(b.points,'#90aa91');p.restore()
     path(b.points,b.kind==='bridge'?'#ecc393':'#f6cc98','#fff7e2',1.2)
   }
+  path([[-76,fieldBridge.z],[-10,fieldBridge.z]],null,'#fffcec',fieldBridge.width,false)
   p.beginPath();p.arc(26,15.8,4.2,0,2*Math.PI)
   p.fillStyle='#e4edf5';p.fill();p.strokeStyle='#64829c';p.lineWidth=.75;p.stroke()
   p.save()

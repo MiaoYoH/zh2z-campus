@@ -5,6 +5,9 @@ export const map = data
 export const northGate={x:-47.8,z:-109.5}
 export const square={x:1.9,z:-.25}
 export const trackCenter={x:-121.3,z:11.6}
+export const hallClearance=6.2
+export const courtHall=b=>b.kind==='pond'||b.kind==='stadium'
+export const fieldBridge={west:-22,east:-12,z:5.4,width:4.4}
 export const plazaSteps={count:20,rise:.175,run:.44,landingAt:10,landingDepth:2.2}
 export const arcadeHeight=plazaSteps.count*plazaSteps.rise+2.45
 export const gateAngle=Math.atan2(square.x-northGate.x,square.z-northGate.z)
@@ -19,6 +22,7 @@ export function locationName(x,z){
   if(x<-27&&z<-23&&inside(x,z,fenceLine))return '篮球场'
   if(x<-75 && z>-80) return '田径场'
   if(z<-85) return '北校门'
+  if(x<0&&x>-73&&map.buildings.some(b=>courtHall(b)&&inside(x,z,b.points)))return '架空篮球场'
   if(x<-32 && z<-27) return '篮球场'
   if(x<-32 || (x<8 && z>33)) return '体育馆'
   if(x<0 && z>-14 && z<24 && x<-9) return '鱼塘'
@@ -34,6 +38,18 @@ export function locationName(x,z){
   return places[0][0]
 }
 export const segments = points => points.map((p,i)=>[p,points[(i+1)%points.length]])
+// Interrupt the pond railings and their collision walls at both bridge ends.
+export const pondBanks=segments(map.pond).flatMap(([a,b])=>{
+  const {z,width}=fieldBridge
+  const cuts=[0,1]
+  for(const edge of [z-width/2,z+width/2]){
+    const t=(edge-a[1])/(b[1]-a[1])
+    if(t>0&&t<1)cuts.push(t)
+  }
+  cuts.sort((u,v)=>u-v)
+  const at=t=>a.map((v,i)=>v+t*(b[i]-v))
+  return cuts.slice(1).flatMap((t,i)=>Math.abs(at((cuts[i]+t)/2)[1]-z)<width/2?[]:[[at(cuts[i]),at(t)]])
+})
 export function inside(x,z,poly){
   let yes=false
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -89,11 +105,15 @@ export function createWorld(){
     return false
   }
   for (const [a,b] of segments(map.boundary))wall(a,b,2.2+Math.max(hillHeight(...a),hillHeight(...b)))
-  for (const [a,b] of segments(map.pond))wall(a,b,3)
+  for (const [a,b] of pondBanks)wall(a,b,3)
+  for(const s of [-1,1]){
+    const {west,east,z,width}=fieldBridge
+    wall([west,z+s*width/2],[east,z+s*width/2],1.1)
+  }
   for(const building of map.buildings) {
     const {points,kind}=building
     const elevation=buildingLevel(building)
-    const base=kind==='arc'?arcadeHeight:(kind==='bridge'||openFloor(building))?elevation+3.44:0
+    const base=courtHall(building)?hallClearance:kind==='arc'?arcadeHeight:(kind==='bridge'||openFloor(building))?elevation+3.44:0
     for(const [a,b] of segments(points))wall(a,b,elevation+30,base)
   }
   function move(pos,dx,dz){

@@ -1,4 +1,4 @@
-import {map,segments,places,plazaSteps,arcadeHeight} from './layout.js'
+import {map,segments,places,plazaSteps,arcadeHeight,courtHall,hallClearance,fieldBridge} from './layout.js'
 import {buildNorthGate} from './gate.js'
 import {buildingLevel,hillHeight,raisedKit,seniorBuilding,gradeTwo,gradeOne,openFloor} from './hill.js'
 import {rng} from './draw.js'
@@ -115,6 +115,48 @@ function glassFront({box,stamp,label},world,H){
   }
 }
 
+// Follow the inward curve from left to right as seen from the square.
+function courtFacade({box,stamp,label},p,H){
+  const path=p.slice(1,11).reverse(),base=hallClearance
+  const spans=path.slice(1).map(([x,z],i)=>Math.hypot(x-path[i][0],z-path[i][1]))
+  const motto='现代化、开放式、高质量、有特色'
+  const total=spans.reduce((a,b)=>a+b,0),pitch=1.64
+  let distance=0
+  for(const [i,len] of spans.entries()){
+    const [x,z]=path[i],dx=(path[i+1][0]-x)/len,dz=(path[i+1][1]-z)/len
+    const angle=Math.atan2(-dz,dx)
+    const at=(u,y,v)=>[x+u*dx-v*dz,y,z+u*dz+v*dx]
+    const panel=(c,u,y,v,w,h,d)=>box(c,...at(u,y,v),w,h,d,angle,false)
+    const white=0xe8ebed,frame=0x243444,mid=len/2
+    const n=Math.round(len/2.2),bay=len/n,storey=(H-base)/3
+    panel(frame,mid,(H+base)/2,.09,len+.12,H-base,.2)
+    for(let j=0;j<n;j++){
+      const u=bay*(j+.5)
+      for(let f=0;f<3;f++){
+        const y=base+storey*(f+.5)
+        stamp('window',[0x435869,0x526b7c,0x708698][(f+j+i)%3],...at(u,y,.22),bay-.16,storey-.44,.1,angle,false)
+        panel(frame,u,y,.3,.075,storey,.09)
+        for(const t of [-.77,.77])panel(frame,u,y+t,.3,bay,.07,.09)
+      }
+      panel(white,j*bay,(base+H)/2,.36,.19,H-base,.32)
+    }
+    for(let f=0;f<=3;f++)panel(white,mid,base+f*storey,.38,len+.24,.32,.37)
+    panel(0xc5cdd2,mid,base-.19,.18,len+.28,.52,.94)
+    panel(white,mid,base+storey,.62,len+.38,1.54,.28)
+    for(let j=0;j<motto.length;j++){
+      const u=(total-(motto.length-1)*pitch)/2+j*pitch-distance
+      if(u>=0&&u<len)label(motto[j],...at(u,base+storey,.84),1.54,1.54,angle,'#b21c22','','Microsoft YaHei',900)
+    }
+    // Open roof trellis and recessed planting strip.
+    panel(0x526e48,mid,H+.87,-1.25,len+.1,.64,1.22)
+    panel(white,mid,H+2.56,-.34,len+.18,.39,.56)
+    panel(white,mid,H+2.56,-3.5,len+.85,.39,.52)
+    panel(white,mid,H+1.5,-.42,.26,2.1,.32)
+    for(let j=0;j<n;j++)panel(white,j*bay,H+2.52,-1.92,.23,.34,3.85)
+    distance+=len
+  }
+}
+
 // Two parking spaces per column span, leaving the courtyard side open.
 function parking(k,world,elevation){
   const [,a,b]=seniorBuilding.points
@@ -159,10 +201,10 @@ export function architecture(k,world){
     const {box,stamp,surface,label}=raisedKit(k,elevation)
     if(elevation&&kind!=='bridge')k.surface(p,0xabb4ac,-.04,elevation+.04)
     if(garage)parking(k,world,elevation)
-    const curved=kind==='arc',raised=kind==='bridge'||curved||openFloor(b)
+    const hall=courtHall(b),curved=kind==='arc',raised=kind==='bridge'||curved||openFloor(b)||hall
     const sports=kind==='stadium'||kind==='gym'
     const storey=curved?3.18:sports?4.45:3.44
-    const base=curved?arcadeHeight:raised?storey:0
+    const base=hall?hallClearance:curved?arcadeHeight:raised?storey:0
     const H=base+storey*(floors-Number(raised))
     const plaza=curved||kind==='pond'||kind==='gym'
     const chalk=plaza?0xe3e7ed:0xfff6e5,porcelain=plaza?0xf4f6f9:0xfffdf4
@@ -194,6 +236,7 @@ export function architecture(k,world){
           // Keep the bridge supports clear of the cross street.
           const inset=kind==='bridge'&&name==='中庭'&&j===0&&a[1]>36&&a[1]<40?3.5:0
           const [x,,z]=at(j*length/n+inset,0,-.4)
+          if(hall&&Math.abs(z-fieldBridge.z)<fieldBridge.width/2+.42)continue
           const foot=curved?0:hillHeight(x,z)-elevation
           stamp('cylinder',chalk,x,(base+foot)/2,z,.37,base-foot,.37)
           stamp('cylinder',0x8a988f,x,foot+.27,z,.43,.54,.43)
@@ -201,6 +244,7 @@ export function architecture(k,world){
           world.post(x,z,.42,base+elevation)
         }
       } else part(0x929a94,mid,.24,.06,length,.48,.18)
+      if(kind==='pond'&&idx>=1&&idx<=9)continue
       const n=Math.max(1,Math.round(length/(sports?4.6:3.65))),bay=length/n
       if(garage?(idx===0||idx===5):openFloor(b)&&long){
         part(0x226169,mid,base+.24,.45,5.9,.86,.21,true)
@@ -284,7 +328,10 @@ export function architecture(k,world){
         }
       }
     }
-    if(kind==='pond')glassFront(k,world,H)
+    if(kind==='pond'){
+      glassFront(k,world,H)
+      courtFacade(k,p,H)
+    }
     if(kind==='library'){
       stamp('cylinder',0xeff5ef,48,H+1,82,4.9,1.2,4.9)
       stamp('ball',0x80b7ba,48,H+1.58,82,4.78,3.45,4.78)

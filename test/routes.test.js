@@ -217,13 +217,33 @@ test('Every destination is reachable on foot from the plaza',()=>{
   }
   for(const [name,x,z] of places)assert(seen.has(key(x,z)),name+' is unreachable')
 })
-test('A long move cannot cross the pond, gym or boundary',()=>{
+test('the red motto faces the plaza along the upper curve',()=>{
+  const letters=labels.filter(([text,,,,,,,color])=>color==='#b21c22')
+  assert.equal(letters.map(([text])=>text).join(''),'现代化、开放式、高质量、有特色')
+  for(const [,x,y,z,,,angle] of letters){
+    assert(y>6&&y<16)
+    assert((square.x-x)*Math.sin(angle)+(square.z-z)*Math.cos(angle)>0)
+  }
+})
+test('the covered courts connect the square to the track in both directions',()=>{
+  for(const z of [4,5.4,6.2]){
+    const p={x:-9,z,y:0}
+    world.move(p,-78,0)
+    assert(Math.abs(p.x+87)<1e-6)
+    world.move(p,78,0)
+    assert(Math.abs(p.x+9)<1e-6)
+  }
+  for(const x of [-33,-58])assert.equal(locationName(x,5.4),'架空篮球场')
+  for(const b of map.buildings.filter(b=>['pond','stadium'].includes(b.kind))){
+    const [a,d]=b.points.slice(-2)
+    assert(world.blocked((a[0]+d[0])/2,(a[1]+d[1])/2,.2,8,true))
+  }
+})
+test('A long move cannot cross the pond outside the bridge or the campus boundary',()=>{
   const p={x:-11,z:0,y:0}
   world.move(p,-38,0)
   assert(p.x> -16.2)
   const field={x:-90,z:5,y:0}
-  world.move(field,50,0)
-  assert(field.x< -71)
   world.move(field,-130,0)
   assert(inside(field.x,field.z,map.boundary))
 })
