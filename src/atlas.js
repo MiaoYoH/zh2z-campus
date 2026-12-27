@@ -1,4 +1,5 @@
-import {map,places,locationName} from './layout.js'
+import {map,places,locationName,northGate,gateAngle,trackCenter} from './layout.js'
+import {courtOutlines,courtPath,fenceLine} from './courts.js'
 export function atlas(onVisit){
   const dialog=document.getElementById('atlas')
   const title=document.getElementById('location')
@@ -21,15 +22,25 @@ export function atlas(onVisit){
   for(const r of map.roads)path(r.points,null,'#fffcec',r.width,r.id===1209543716)
   path([[-12,-30],[-39,-23],[-74,-30]],null,'#fffcec',5,false)
   path([[18,14],[45,30]],null,'#fffcec',7,false)
-  path(map.island,'#83c679','#fffde8',2)
+  path(map.island,'#f6ead3','#67727b',2.8)
+  p.beginPath();p.arc(1.9,-.25,3.25,0,2*Math.PI);p.fillStyle='#9ca943';p.fill()
   path(map.pond,'#54b9ce')
   path(map.track,'#e48f6f','#ffebc4',1.5)
   path(map.pitch,'#7cc587','#fffcdf')
-  for(const court of map.courts)path(court,'#6bb5a2','#ecfaf2',.64)
+  for(const [i,court] of map.courts.entries())path(courtOutlines[i]??court,'#6bb5a2','#ecfaf2',.64)
+  path(courtPath,null,'#fffcec',3.24,false)
+  path(fenceLine,null,'#166552',.85,false)
   for(const b of map.buildings){
     p.save();p.translate(1,1.7);path(b.points,'#90aa91');p.restore()
     path(b.points,b.kind==='bridge'?'#ecc393':'#f6cc98','#fff7e2',1.2)
   }
+  p.beginPath();p.arc(26,15.8,4.2,0,2*Math.PI)
+  p.fillStyle='#e4edf5';p.fill();p.strokeStyle='#64829c';p.lineWidth=.75;p.stroke()
+  p.save()
+  p.translate(northGate.x,northGate.z);p.rotate(-gateAngle)
+  p.fillStyle='#ced3d1';p.fillRect(3.8,1.9,6.4,4.4)
+  p.fillStyle='#80afae';p.fillRect(.81,.2,2.88,6.3)
+  p.restore()
   const buttons=places.map((place,i)=>{
     const el=document.createElement('button')
     el.innerHTML='<svg><use href="#pin"/></svg>'+place[0]
@@ -46,7 +57,8 @@ export function atlas(onVisit){
       c.textAlign='center';c.lineJoin='round'
       c.font='bold 25px Microsoft YaHei, sans-serif';c.lineWidth=7
       c.strokeStyle='#fffdf4';c.fillStyle='#184c4e'
-      for(const [s,a,b] of [['田径场',-121,20],['礼堂',6,-57],['北校门',-51,-110],['篮球场',-62,-54],['体育馆',-58,15],['中心广场',13,3],['鱼塘',-20,1],['图书馆',47,85],['学生饭堂',52,131],['教学区',97,4],['宿舍区',122,105],['N ↑',211,-108]]){
+      for(const [s,a,b] of [['田径场',trackCenter.x,trackCenter.z],['礼堂',6,-57],['北校门',-51,-110],['篮球场',-62,-54],['体育馆',-58,15],[places[0][0],10,2],['天文台',27,17],['鱼塘',-20,1],['图书馆',47,85],['学生饭堂',52,131],['高一楼',82,-20],['高二楼',93,19],['高三楼',93,53],['宿舍区',122,105],['N ↑',211,-108]]){
+        c.textBaseline=s==='田径场'?'middle':'alphabetic'
         c.strokeText(s,ox+a*scale,oy+b*scale);c.fillText(s,ox+a*scale,oy+b*scale)
       }
     }

@@ -2,7 +2,7 @@
 
 双击 `index.html` 即可试玩，Windows 也可以双击 `start.cmd`。请用支持 WebGL 2 的现代浏览器打开。打包的 HTML 内含渲染库、地图和游戏代码，离线也能使用。
 
-这是以珠海市第二中学人民东路校区为原型的单人室外漫游。开场在中心广场，前方是弧形办公楼，穿过架空层可以走到教学区。用地图选择北校门，沿棕榈树之间的大路向前也能走回广场。
+这是以珠海市第二中学人民东路校区为原型的单人室外漫游。开场在孔子德广场，面向白石孔子像和卷轴铭牌。向东是弧形办公楼，穿过架空层可以走到教学区。用地图选择北校门，沿棕榈树之间的大路向前也能走回广场。
 
 ## 操作
 
@@ -14,13 +14,16 @@
 | 转动视角 | 拖动画面，或按 Q 和 E 左右转向 |
 | 调整镜头距离 | 鼠标滚轮 |
 | 查看地图和快速前往 | M 或点击右上角小地图 |
-| 返回中心广场 | R |
+| 返回孔子德广场 | R |
+| 切换学生和奶蛙 | C 或点击左上角角色按钮 |
 | 日景和夜景 | N |
 | 切换全屏 | F |
 
-触屏模式下用左下角摇杆移动，推到外圈奔跑。滑动画面转动镜头，点右下角按钮跳跃。
+触屏模式下用左下角摇杆移动，推到外圈奔跑。上滑抬头，下滑低头。默认右滑向右转、左滑向左转，可在校园地图中勾选「反转触屏左右转向」。点右下角按钮跳跃。
 
 ## 地图依据和范围
+
+奶蛙模型和基础动作改编自 [revalue-o/zh1z-campus 的 frog.js](https://github.com/revalue-o/zh1z-campus/blob/main/src/frog.js)，Copyright (c) 2026 Reeeeeconer。[MIT 许可](LICENSE-frog)随离线页面一起打包。
 
 - [Google 地图的学校地点](https://www.google.com/maps/search/?api=1&query=珠海市第二中学)用于核实校名和地址。[卫星视图](https://www.google.com/maps/@22.27187,113.56972,18z/data=!3m1!1e3)用于目视核对西侧田径场、中部广场和东侧教学区的相对位置。地图标记与影像存在偏移。游戏没有内嵌卫星图或在线地图服务。
 - 校界、道路、建筑轮廓、水面和运动场来自 [OpenStreetMap 的珠海市第二中学区域](https://www.openstreetmap.org/way/490471948)，通过 Overpass 获取。地图数据 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，本项目的衍生地图数据 [src/campus.json](src/campus.json) 按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。

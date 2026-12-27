@@ -13,6 +13,8 @@ header,nav,footer,.location,.dialog-head,footer span,section button{display:flex
 header,nav,footer,.credit,#jump,#pad{position:absolute}
 header{top:24px;left:var(--safe);background:var(--paper);padding:8px 24px 8px 9px;gap:11px;border-radius:40px;box-shadow:var(--glass);pointer-events:none}
 .crest{width:51px;height:51px}
+#avatar{position:absolute;top:calc(100% + 9px);left:0;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--paper);box-shadow:var(--glass);border-radius:24px;font-size:13px;font-weight:650;white-space:nowrap}
+#avatar svg{width:21px;height:21px;color:#145c50}
 h1{font-size:19px;letter-spacing:2px;margin:0 0 2px;font-weight:800}
 .location{font-size:12px;gap:4px;color:#277269;font-weight:600;letter-spacing:1px}
 .location svg{width:14px;height:14px;stroke-width:2.4}
@@ -45,7 +47,11 @@ section button.active{background:#176e69;color:white}
 section button svg{width:16px;height:16px}
 .detail{color:#637976;font-size:11px;margin-top:14px;text-align:center}
 .detail a{color:inherit}
-#touch{display:none}
+#touch,#turn-option{display:none}
+@media(any-pointer:coarse){
+ #turn-option{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:10px;min-height:36px}
+ #invert-turn{width:18px;height:18px;accent-color:#067a90}
+}
 #pad{width:120px;height:120px;border-radius:50%;border:2px solid #fff9;background:#1c475b45;bottom:35px;left:calc(var(--safe) + 14px);display:grid;place-items:center}
 #pad i{display:block;width:52px;height:52px;background:#ffffffc2;border-radius:50%;box-shadow:var(--glass);pointer-events:none}
 #jump{bottom:52px;right:calc(var(--safe) + 14px);width:72px;height:72px;background:#ffffffe0}

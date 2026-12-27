@@ -25,7 +25,11 @@
    <path fill="white" d="M8 19q11 0 19 7 8-6 22-7L29 32l-1 5-3-6zm5 9q8 2 13 8v4q-6-5-13-6zm30-1q-7 3-13 10v3q7-5 13-6z"/>
    <path d="M12 38q8-2 16 4 9-6 16-4" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <div><h1>珠海二中</h1><div class="location"><svg><use href="#pin"/></svg><span id="location">中心广场</span></div></div>
+  <div><h1>珠海二中</h1><div class="location"><svg><use href="#pin"/></svg><span id="location">孔子德广场</span></div></div>
+  <button id="avatar" title="切换角色 (C)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a4 4 0 0 1 7-4h4a4 4 0 0 1 7 4c5 13-23 13-18 0Z" fill="#ffcf26"/><path d="M7 8v1m10-1v1m-8 4q3 3 6 0"/></svg>
+    <span>切换奶蛙</span>
+  </button>
 </header>
 <nav>
  <button class="round" id="light" title="切换夜景 (N)" aria-label="切换夜景"><svg><use href="#moon"/></svg></button>
@@ -49,6 +53,7 @@
  <canvas id="plan" width="1260" height="882"></canvas>
  <div class="hint">选择地点快速前往</div>
  <section id="places"></section>
+ <label id="turn-option"><input type="checkbox" id="invert-turn">反转触屏左右转向（右滑向左转）</label>
  <div class="detail">校园示意图 · 建筑外观及高度为估算　<a href="https://www.openstreetmap.org/way/490471948" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </dialog>
 <div id="status" role="status">正在载入校园…</div>

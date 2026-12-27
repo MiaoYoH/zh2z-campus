@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {canvasTexture} from './draw.js'
 
 // Model faces local +Z. Limbs pivot at shoulders, hips and knees.
 export function student(scene){
@@ -97,14 +96,6 @@ export function student(scene){
   round(bag,0x137687,.134,-.045,-.216,.026,.063,.021,.007)
   ball(bag,0x28b4b9,-.212,-.102,-.089,.055,.09,.05)
   ball(bag,white,-.215,-.005,-.084,.035,.034,.032)
-  const shadow=new T.Mesh(new T.PlaneGeometry(1.39,1.04),new T.MeshBasicMaterial({
-    transparent:true,depthWrite:false,map:canvasTexture(128,128,c=>{
-      const g=c.createRadialGradient(64,64,0,64,64,64)
-      g.addColorStop(0,'#211d35af');g.addColorStop(.52,'#39253566');g.addColorStop(1,'#34243a00')
-      c.fillStyle=g;c.fillRect(0,0,128,128)
-    })
-  }))
-  shadow.rotation.x=-Math.PI/2;scene.add(shadow)
   let phase=0,amount=0
   function animate(t,dt,speed,air){
     const run=Math.max(0,Math.min(1,(speed-3)/3))
@@ -128,8 +119,6 @@ export function student(scene){
       shoulder.rotation.x=air?s*.5:-s*stride*(.6+run*.48)+run*.36
       elbow.rotation.x=-.23-run*.78
     }
-    shadow.position.set(root.position.x,.092,root.position.z)
-    shadow.material.opacity=1-.44*Math.min(1,root.position.y)
   }
   return {root,animate}
 }
